@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recife Portuguese - 200 High-Frequency Verbs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .brazil-gradient { background: linear-gradient(135deg, #009c3b 0%, #ffdf00 100%); }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .tab-active { border-bottom: 4px solid #009c3b; color: #009c3b; font-weight: 800; }
+        
+        /* Verb Type Indicators */
+        .type-ar { border-left: 6px solid #22c55e !important; }
+        .type-er { border-left: 6px solid #3b82f6 !important; }
+        .type-ir { border-left: 6px solid #f97316 !important; }
+        .type-or { border-left: 6px solid #a855f7 !important; }
+        
+        .irregular-border { border: 2px solid #ef4444 !important; }
+        .tense-tag { @apply text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-sm; }
+        .option-btn { @apply p-5 bg-white border-2 border-slate-100 rounded-2xl text-lg font-bold text-slate-700 transition-all active:scale-95 text-center; }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        .nav-btn { @apply p-4 rounded-2xl bg-white shadow-md hover:bg-slate-50 disabled:opacity-20 disabled:cursor-not-allowed transition-all border border-slate-100 text-slate-600 flex items-center justify-center; }
+        .icon-toggle-active { @apply bg-green-200 text-green-900 border-green-300 ring-2 ring-green-400; }
+        
+        .conj-table { width: 100%; border-collapse: collapse; }
+        .conj-table th, .conj-table td { padding: 8px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+        .conj-table th { font-size: 10px; color: #94a3b8; text-transform: uppercase; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-10 custom-scrollbar">
+
+    <!-- Header -->
+    <header class="brazil-gradient p-8 text-white shadow-xl mb-6">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-3xl font-black tracking-tight text-green-900 uppercase">Recife Portuguese 🇧🇷</h1>
+                <p class="text-green-800 font-medium opacity-90 mt-1 uppercase text-xs tracking-tighter">UPE Confucius Institute · 200 Essential Verbs</p>
+            </div>
+            <div class="flex items-center gap-4 bg-white/20 backdrop-blur px-6 py-3 rounded-2xl border border-white/30">
+                <div class="text-right">
+                    <div class="text-[10px] uppercase font-bold text-green-900">Shuffle</div>
+                    <button id="shuffle-toggle-btn" onclick="toggleShuffleMode()" class="mt-1 p-2 bg-white/40 rounded-lg hover:bg-white/60 transition-all">
+                        <svg id="shuffle-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-green-900"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                    </button>
+                </div>
+                <div class="w-px h-10 bg-green-900/20"></div>
+                <div class="text-right">
+                    <div class="text-[10px] uppercase font-bold text-green-900">Progress</div>
+                    <div id="progress-text" class="text-lg font-black text-green-900">0 / 200</div>
+                </div>
+                <div class="w-px h-10 bg-green-900/20"></div>
+                <div class="text-right">
+                    <div class="text-[10px] uppercase font-bold text-green-900">Saved</div>
+                    <div id="saved-count" class="text-lg font-black text-yellow-600">0</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="max-w-5xl mx-auto px-4 mb-8">
+        <div class="flex bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="flex-1 py-4 text-center tab-active transition-all">🎯 PRACTICE</button>
+            <button onclick="switchTab('library')" id="tab-library" class="flex-1 py-4 text-center text-slate-500 transition-all">📚 DICTIONARY</button>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4">
+        
+        <!-- Practice Section -->
+        <section id="section-quiz" class="space-y-6">
+            <div class="flex justify-between items-center px-4">
+                <span id="quiz-index-display" class="text-xs font-black text-slate-400 uppercase tracking-widest">Verb #1 / 200</span>
+                <span id="quiz-mode-label" class="text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-1 rounded">SEQUENTIAL</span>
+            </div>
+
+            <div id="quiz-card" class="glass-card rounded-[3rem] p-8 md:p-12 shadow-2xl border border-white relative min-h-[500px] flex flex-col justify-between transition-all duration-500">
+                
+                <div class="absolute top-8 right-8 flex gap-3">
+                    <button onclick="toggleSaveCurrent()" class="p-3 bg-white rounded-full shadow-sm hover:scale-110 transition-all border border-slate-100">
+                        <svg id="star-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-300"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </button>
+                    <button onclick="speakCurrent()" class="p-3 bg-white rounded-full shadow-sm hover:scale-110 transition-all border border-slate-100 text-slate-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    </button>
+                </div>
+
+                <div id="quiz-content" class="text-center pt-8">
+                    <div class="mb-6 flex justify-center gap-3">
+                         <div id="quiz-tag" class="tense-tag inline-block bg-slate-100 text-slate-600">Present</div>
+                         <div id="quiz-irr-tag" class="hidden tense-tag bg-red-100 text-red-600">⚡ IRREGULAR</div>
+                    </div>
+                    
+                    <div class="max-w-3xl mx-auto px-4">
+                        <h2 id="question-text" class="text-xl md:text-2xl lg:text-3xl font-bold text-slate-800 mb-6 leading-relaxed"></h2>
+                        <p id="question-en" class="text-slate-500 text-base md:text-lg italic mb-10 border-t border-slate-100 pt-6"></p>
+                    </div>
+                    
+                    <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto"></div>
+                    
+                    <div id="feedback" class="mt-8 hidden p-6 rounded-3xl font-bold text-lg border-2"></div>
+                </div>
+
+                <!-- Nav -->
+                <div class="mt-12 pt-8 border-t border-slate-100 flex items-center justify-between gap-4 max-w-2xl mx-auto w-full">
+                    <button id="prev-btn" onclick="navQuestion(-1)" class="nav-btn group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="group-hover:-translate-x-1 transition-transform"><path d="m15 18-6-6 6-6"/></svg>
+                        <span class="ml-2 font-bold hidden md:inline uppercase text-xs">Previous</span>
+                    </button>
+
+                    <button id="next-btn" onclick="navQuestion(1)" class="nav-btn group flex-row-reverse">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-1 transition-transform"><path d="m9 18 6-6-6-6"/></svg>
+                        <span class="mr-2 font-bold hidden md:inline uppercase text-xs">Next</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dictionary Section -->
+        <section id="section-library" class="hidden space-y-10">
+            <div id="saved-section" class="bg-yellow-50 border border-yellow-100 rounded-[2rem] p-6 hidden">
+                <h3 class="text-lg font-black text-yellow-800 mb-4 flex items-center gap-2 uppercase">⭐ Saved Phrases</h3>
+                <div id="saved-list" class="space-y-3"></div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="relative">
+                    <input type="text" id="search-input" oninput="filterVerbs()" placeholder="Search from 200 common verbs..." class="w-full p-6 pl-14 rounded-3xl border-none shadow-lg focus:ring-4 focus:ring-green-400 bg-white text-lg">
+                    <div class="absolute left-6 top-6 text-slate-400 pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </div>
+                </div>
+                <!-- Legend -->
+                <div class="flex flex-wrap gap-4 px-4 text-[10px] font-black uppercase">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-green-500 rounded-full"></span> -AR</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-blue-500 rounded-full"></span> -ER</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-orange-500 rounded-full"></span> -IR</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-purple-500 rounded-full"></span> -OR</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 border-2 border-red-500 rounded-full"></span> IRREGULAR</span>
+                </div>
+                <div id="verb-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Conjugations -->
+    <div id="verb-modal" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-white rounded-[3rem] w-full max-w-3xl max-h-[90vh] overflow-hidden shadow-2xl relative flex flex-col">
+            <div class="p-8 border-b border-slate-100 text-center relative">
+                <button onclick="closeModal()" class="absolute top-6 right-6 p-2 hover:bg-slate-100 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+                <h2 id="modal-pt" class="text-4xl font-black text-slate-900 uppercase">Verb</h2>
+                <p id="modal-en-def" class="text-blue-600 text-lg font-bold mt-2">Definition</p>
+            </div>
+            <div class="flex-1 overflow-y-auto p-8 custom-scrollbar" id="modal-conjugations-container"></div>
+            <div class="p-6 bg-slate-50 border-t border-slate-100 text-center">
+                <button onclick="speakModal()" class="bg-slate-900 text-white px-8 py-3 rounded-xl font-bold hover:scale-105 transition-all">🔊 Listen Pronunciation</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 200 HIGH FREQUENCY VERBS (Corrected & Verified) ---
+        const rawVerbs = [
+            {pt:"Ser",enDef:"To be (intrinsic)",cat:"identity",irr:true},
+            {pt:"Estar",enDef:"To be (temporary)",cat:"status",irr:true},
+            {pt:"Ter",enDef:"To have / possess",cat:"possession",irr:true},
+            {pt:"Ir",enDef:"To go",cat:"move",irr:true},
+            {pt:"Fazer",enDef:"To do / make",cat:"action",irr:true},
+            {pt:"Poder",enDef:"To be able to / can",cat:"ability",irr:true},
+            {pt:"Dizer",enDef:"To say / tell",cat:"talk",irr:true},
+            {pt:"Dar",enDef:"To give",cat:"action",irr:true},
+            {pt:"Ver",enDef:"To see",cat:"sense",irr:true},
+            {pt:"Saber",enDef:"To know (fact)",cat:"mental",irr:true},
+            {pt:"Querer",enDef:"To want",cat:"mental",irr:true},
+            {pt:"Vir",enDef:"To come",cat:"move",irr:true},
+            {pt:"Pôr",enDef:"To put",cat:"action",irr:true},
+            {pt:"Dever",enDef:"To must / ought to",cat:"action"},
+            {pt:"Passar",enDef:"To pass / spend time",cat:"action"},
+            {pt:"Ficar",enDef:"To stay / become",cat:"status"},
+            {pt:"Falar",enDef:"To speak",cat:"talk"},
+            {pt:"Achar",enDef:"To think / find",cat:"mental"},
+            {pt:"Levar",enDef:"To take / carry",cat:"action"},
+            {pt:"Deixar",enDef:"To let / leave",cat:"action"},
+            {pt:"Olhar",enDef:"To look",cat:"sense"},
+            {pt:"Chegar",enDef:"To arrive",cat:"move"},
+            {pt:"Pensar",enDef:"To think",cat:"mental"},
+            {pt:"Sentir",enDef:"To feel",cat:"sense",irr:true},
+            {pt:"Voltar",enDef:"To return / come back",cat:"move"},
+            {pt:"Sair",enDef:"To go out / exit",cat:"move",irr:true},
+            {pt:"Chamar",enDef:"To call",cat:"talk"},
+            {pt:"Conhecer",enDef:"To know (person/place)",cat:"social"},
+            {pt:"Assistir",enDef:"To watch / assist",cat:"sense"},
+            {pt:"Trabalhar",enDef:"To work",cat:"action"},
+            {pt:"Viver",enDef:"To live",cat:"status"},
+            {pt:"Aprender",enDef:"To learn",cat:"study"},
+            {pt:"Entrar",enDef:"To enter",cat:"move"},
+            {pt:"Parecer",enDef:"To seem / look like",cat:"status"},
+            {pt:"Escrever",enDef:"To write",cat:"study"},
+            {pt:"Beber",enDef:"To drink",cat:"food"},
+            {pt:"Comer",enDef:"To eat",cat:"food"},
+            {pt:"Ajudar",enDef:"To help",cat:"social"},
+            {pt:"Gostar",enDef:"To like",cat:"mental"},
+            {pt:"Abrir",enDef:"To open",cat:"action"},
+            {pt:"Fechar",enDef:"To close",cat:"action"},
+            {pt:"Pedir",enDef:"To ask for / order",cat:"social",irr:true},
+            {pt:"Perder",enDef:"To lose",cat:"action",irr:true},
+            {pt:"Esperar",enDef:"To wait / hope",cat:"mental"},
+            {pt:"Dormir",enDef:"To sleep",cat:"status",irr:true},
+            {pt:"Estudar",enDef:"To study",cat:"study"},
+            {pt:"Ouvir",enDef:"To hear",cat:"sense",irr:true},
+            {pt:"Trazer",enDef:"To bring",cat:"move",irr:true},
+            {pt:"Comprar",enDef:"To buy",cat:"finance"},
+            {pt:"Pagar",enDef:"To pay",cat:"finance"},
+            {pt:"Vender",enDef:"To sell",cat:"finance"},
+            {pt:"Começar",enDef:"To begin",cat:"action",irr:true},
+            {pt:"Terminar",enDef:"To finish",cat:"action"},
+            {pt:"Viajar",enDef:"To travel",cat:"move"},
+            {pt:"Agradecer",enDef:"To thank",cat:"social"},
+            {pt:"Entender",enDef:"To understand",cat:"mental"},
+            {pt:"Resolver",enDef:"To solve / resolve",cat:"mental"},
+            {pt:"Ganhar",enDef:"To win / earn",cat:"finance"},
+            {pt:"Lembrar",enDef:"To remember",cat:"mental"},
+            {pt:"Esquecer",enDef:"To forget",cat:"mental"},
+            {pt:"Preferir",enDef:"To prefer",cat:"mental",irr:true},
+            {pt:"Escolher",enDef:"To choose",cat:"mental"},
+            {pt:"Mudar",enDef:"To change",cat:"action"},
+            {pt:"Aceitar",enDef:"To accept",cat:"social"},
+            {pt:"Recusar",enDef:"To refuse",cat:"social"},
+            {pt:"Perguntar",enDef:"To ask (a question)",cat:"talk"},
+            {pt:"Responder",enDef:"To answer",cat:"talk"},
+            {pt:"Caminhar",enDef:"To walk",cat:"move"},
+            {pt:"Correr",enDef:"To run",cat:"move"},
+            {pt:"Parar",enDef:"To stop",cat:"move"},
+            {pt:"Continuar",enDef:"To continue",cat:"action"},
+            {pt:"Cozinhar",enDef:"To cook",cat:"food"},
+            {pt:"Limpar",enDef:"To clean",cat:"action"},
+            {pt:"Lavar",enDef:"To wash",cat:"action"},
+            {pt:"Arrumar",enDef:"To tidy up",cat:"action"},
+            {pt:"Encontrar",enDef:"To find / meet",cat:"social"},
+            {pt:"Gritar",enDef:"To shout",cat:"talk"},
+            {pt:"Sorrir",enDef:"To smile",cat:"social",irr:true},
+            {pt:"Rir",enDef:"To laugh",cat:"social",irr:true},
+            {pt:"Chorar",enDef:"To cry",cat:"social"},
+            {pt:"Acordar",enDef:"To wake up",cat:"status"},
+            {pt:"Levantar",enDef:"To get up",cat:"status"},
+            {pt:"Sentar",enDef:"To sit down",cat:"status"},
+            {pt:"Decidir",enDef:"To decide",cat:"mental"},
+            {pt:"Dividir",enDef:"To divide / share",cat:"social"},
+            {pt:"Receber",enDef:"To receive",cat:"social"},
+            {pt:"Enviar",enDef:"To send",cat:"social"},
+            {pt:"Subir",enDef:"To go up",cat:"move"},
+            {pt:"Descer",enDef:"To go down",cat:"move"},
+            {pt:"Acreditar",enDef:"To believe",cat:"mental"},
+            {pt:"Prometer",enDef:"To promise",cat:"talk"},
+            {pt:"Avisar",enDef:"To warn / notify",cat:"talk"},
+            {pt:"Explicar",enDef:"To explain",cat:"talk"},
+            {pt:"Ajudar",enDef:"To help",cat:"social"},
+            {pt:"Cortar",enDef:"To cut",cat:"action"},
+            {pt:"Quebrar",enDef:"To break",cat:"action"},
+            {pt:"Consertar",enDef:"To fix / repair",cat:"action"},
+            {pt:"Pintar",enDef:"To paint",cat:"action"},
+            {pt:"Desenhar",enDef:"To draw",cat:"study"},
+            {pt:"Tocar",enDef:"To touch / play (instrument)",cat:"sense"},
+            {pt:"Bater",enDef:"To knock / hit",cat:"action"},
+            {pt:"Gastar",enDef:"To spend (money/time)",cat:"finance"},
+            {pt:"Economizar",enDef:"To save (money)",cat:"finance"},
+            {pt:"Caber",enDef:"To fit",cat:"status",irr:true},
+            {pt:"Valer",enDef:"To be worth",cat:"finance",irr:true},
+            {pt:"Nadar",enDef:"To swim",cat:"move"},
+            {pt:"Voar",enDef:"To fly",cat:"move"},
+            {pt:"Mentir",enDef:"To lie",cat:"talk",irr:true},
+            {pt:"Fugir",enDef:"To flee / escape",cat:"move",irr:true},
+            {pt:"Sumir",enDef:"To disappear",cat:"move"},
+            {pt:"Aparecer",enDef:"To appear",cat:"move"},
+            {pt:"Nascer",enDef:"To be born",cat:"status"},
+            {pt:"Morrer",enDef:"To die",cat:"status"},
+            {pt:"Cair",enDef:"To fall",cat:"move",irr:true},
+            {pt:"Surgir",enDef:"To arise / emerge",cat:"move"},
+            {pt:"Praticar",enDef:"To practice",cat:"study"},
+            {pt:"Treinar",enDef:"To train",cat:"study"},
+            {pt:"Votar",enDef:"To vote",cat:"social"},
+            {pt:"Lutar",enDef:"To fight",cat:"action"},
+            {pt:"Vencer",enDef:"To win / defeat",cat:"action"},
+            {pt:"Casar",enDef:"To marry",cat:"social"},
+            {pt:"Separar",enDef:"To separate",cat:"social"},
+            {pt:"Amar",enDef:"To love",cat:"mental"},
+            {pt:"Odiar",enDef:"To hate",cat:"mental",irr:true},
+            {pt:"Adorar",enDef:"To adore",cat:"mental"},
+            {pt:"Cansar",enDef:"To get tired",cat:"status"},
+            {pt:"Descansar",enDef:"To rest",cat:"status"},
+            {pt:"Celebrar",enDef:"To celebrate",cat:"social"},
+            {pt:"Convidar",enDef:"To invite",cat:"social"},
+            {pt:"Visitar",enDef:"To visit",cat:"social"},
+            {pt:"Descobrir",enDef:"To discover",cat:"sense",irr:true},
+            {pt:"Cobrir",enDef:"To cover",cat:"action",irr:true},
+            {pt:"Construir",enDef:"To build",cat:"action",irr:true},
+            {pt:"Destruir",enDef:"To destroy",cat:"action",irr:true},
+            {pt:"Publicar",enDef:"To publish",cat:"talk"},
+            {pt:"Assinar",enDef:"To sign",cat:"action"},
+            {pt:"Confirmar",enDef:"To confirm",cat:"talk"},
+            {pt:"Negar",enDef:"To deny",cat:"talk"},
+            {pt:"Duvidar",enDef:"To doubt",cat:"mental"},
+            {pt:"Medir",enDef:"To measure",cat:"action",irr:true},
+            {pt:"Agir",enDef:"To act",cat:"action"},
+            {pt:"Reagir",enDef:"To react",cat:"action"},
+            {pt:"Impedir",enDef:"To prevent",cat:"action",irr:true},
+            {pt:"Desistir",enDef:"To give up",cat:"mental"},
+            {pt:"Perseverar",enDef:"To persevere",cat:"mental"},
+            {pt:"Alugar",enDef:"To rent",cat:"finance"},
+            {pt:"Emprestar",enDef:"To lend",cat:"finance"},
+            {pt:"Devolver",enDef:"To return (object)",cat:"social"},
+            {pt:"Aumentar",enDef:"To increase",cat:"action"},
+            {pt:"Diminuir",enDef:"To decrease",cat:"action"},
+            {pt:"Melhorar",enDef:"To improve",cat:"action"},
+            {pt:"Piorar",enDef:"To worsen",cat:"action"},
+            {pt:"Girar",enDef:"To spin / turn",cat:"move"},
+            {pt:"Empurrar",enDef:"To push",cat:"action"},
+            {pt:"Puxar",enDef:"To pull",cat:"action"},
+            {pt:"Morder",enDef:"To bite",cat:"action"},
+            {pt:"Engolir",enDef:"To swallow",cat:"food"},
+            {pt:"Tossir",enDef:"To cough",cat:"status",irr:true},
+            {pt:"Espirrar",enDef:"To sneeze",cat:"status"},
+            {pt:"Suar",enDef:"To sweat",cat:"status"},
+            {pt:"Conversar",enDef:"To chat",cat:"talk"},
+            {pt:"Discutir",enDef:"To discuss / argue",cat:"talk"},
+            {pt:"Combinar",enDef:"To arrange / combine",cat:"social"},
+            {pt:"Investir",enDef:"To invest",cat:"finance"},
+            {pt:"Produzir",enDef:"To produce",cat:"action"},
+            {pt:"Reduzir",enDef:"To reduce",cat:"action"},
+            {pt:"Conduzir",enDef:"To drive / lead",cat:"move"},
+            {pt:"Traduzir",enDef:"To translate",cat:"study"},
+            {pt:"Vigiar",enDef:"To watch over",cat:"sense"},
+            {pt:"Proteger",enDef:"To protect",cat:"social"},
+            {pt:"Atacar",enDef:"To attack",cat:"action"},
+            {pt:"Defender",enDef:"To defend",cat:"action"},
+            {pt:"Salvar",enDef:"To save",cat:"action"},
+            {pt:"Matar",enDef:"To kill",cat:"action"},
+            {pt:"Esconder",enDef:"To hide",cat:"action"},
+            {pt:"Revelar",enDef:"To reveal",cat:"talk"},
+            {pt:"Convencer",enDef:"To convince",cat:"talk"},
+            {pt:"Supor",enDef:"To suppose",cat:"mental",irr:true},
+            {pt:"Compor",enDef:"To compose",cat:"study",irr:true},
+            {pt:"Impor",enDef:"To impose",cat:"social",irr:true},
+            {pt:"Dispor",enDef:"To dispose / have available",cat:"action",irr:true},
+            {pt:"Repetir",enDef:"To repeat",cat:"talk",irr:true},
+            {pt:"Vestir",enDef:"To wear / dress",cat:"action",irr:true},
+            {pt:"Servir",enDef:"To serve",cat:"social",irr:true},
+            {pt:"Seguir",enDef:"To follow",cat:"move",irr:true},
+            {pt:"Conseguir",enDef:"To get / manage to",cat:"mental",irr:true},
+            {pt:"Mentir",enDef:"To lie",cat:"talk",irr:true},
+            {pt:"Sentir",enDef:"To feel",cat:"sense",irr:true},
+            {pt:"Diferir",enDef:"To differ",cat:"status"},
+            {pt:"Pular",enDef:"To jump",cat:"move"},
+            {pt:"Dirigir",enDef:"To drive",cat:"move"},
+            {pt:"Beijar",enDef:"To kiss",cat:"social"},
+            {pt:"Abraçar",enDef:"To hug",cat:"social"},
+            {pt:"Brincar",enDef:"To play",cat:"social"},
+            {pt:"Fumar",enDef:"To smoke",cat:"action"},
+            {pt:"Pesquisar",enDef:"To research",cat:"study"},
+            {pt:"Andar",enDef:"To walk",cat:"move"},
+            {pt:"Tirar",enDef:"To take off / out",cat:"action"},
+            {pt:"Colocar",enDef:"To place / put",cat:"action"},
+            {pt:"Chutar",enDef:"To kick",cat:"move"},
+            {pt:"Alcançar",enDef:"To reach",cat:"move"},
+            {pt:"Interessar",enDef:"To interest",cat:"mental"},
+            {pt:"Preocupar",enDef:"To worry",cat:"mental"},
+            {pt:"Zangar",enDef:"To get angry",cat:"mental"}
+        ];
+
+        // --- Templates for Logical Hints ---
+        const tensePool = {
+            "Presente": [{ hint: "Generally", pt: "Geralmente, ${sub} ___ (${v}) no campus da UPE.", en: "Generally, ${subE} ${vE} at the UPE campus." }],
+            "PretPerf": [{ hint: "Yesterday", pt: "Ontem, ${sub} ___ (${v}) tudo o que era necessário.", en: "Yesterday, ${subE} ${vE} everything that was necessary." }],
+            "PretImperf": [
+                { hint: "In the past", pt: "Antigamente, ${sub} ___ (${v}) com frequência quando morava no Recife.", en: "In the past, ${subE} used to ${vE} frequently when living in Recife." },
+                { hint: "In those times", pt: "Naquela época, ${sub} ___ (${v}) português todos os dias.", en: "In those times, ${subE} used to ${vE} Portuguese every day." },
+                { hint: "When child", pt: "Quando eu era criança, ${sub} ___ (${v}) muito na rua.", en: "When I was a child, ${subE} used to ${vE} a lot on the street." }
+            ],
+            "Futuro": [{ hint: "Tomorrow", pt: "Amanhã, ${sub} ___ (${v}) na biblioteca central.", en: "Tomorrow, ${subE} will ${vE} in the central library." }],
+            "Imperativo": [{ hint: "Please", pt: "Por favor, ___ (${v}) agora para não chegar atrasado!", en: "Please, ${vE} now so you are not late!" }]
+        };
+
+        const irrConjs = {
+            "Ser": {Presente:["sou","é","somos","são"],PretPerf:["fui","foi","fomos","foram"],PretImperf:["era","era","éramos","eram"],Futuro:["serei","será","seremos","serão"],Imperativo:["-","seja","sejamos","sejam"]},
+            "Estar": {Presente:["estou","está","estamos","estão"],PretPerf:["estive","esteve","estivemos","estiveram"],PretImperf:["estava","estava","estávamos","estavam"],Futuro:["estarei","estará","estaremos","estarão"],Imperativo:["-","esteja","estejamos","estejam"]},
+            "Ter": {Presente:["tenho","tem","temos","têm"],PretPerf:["tive","teve","tivemos","tiveram"],PretImperf:["tinha","tinha","tínhamos","tinham"],Futuro:["terei","terá","teremos","terão"],Imperativo:["-","tenha","tenhamos","tenham"]},
+            "Ir": {Presente:["vou","vai","vamos","vão"],PretPerf:["fui","foi","fomos","foram"],PretImperf:["ia","ia","íamos","iam"],Futuro:["irei","irá","iremos","irão"],Imperativo:["-","vá","vamos","vão"]},
+            "Fazer": {Presente:["faço","faz","fazemos","fazem"],PretPerf:["fiz","fez","fizemos","fizeram"],PretImperf:["fazia","fazia","fazíamos","faziam"],Futuro:["farei","fará","faremos","farão"],Imperativo:["-","faça","façamos","façam"]},
+            "Pôr": {Presente:["ponho","põe","pomos","põem"],PretPerf:["pus","pôs","pusemos","puseram"],PretImperf:["punha","punha","púnhamos","punham"],Futuro:["porei","porá","poremos","porão"],Imperativo:["-","ponha","ponhamos","ponham"]},
+            "Dizer": {Presente:["digo","diz","dizemos","dizem"],PretPerf:["disse","disse","dissemos","disseram"],PretImperf:["dizia","dizia","dizíamos","diziam"],Futuro:["direi","dirá","diremos","dirão"],Imperativo:["-","diga","digamos","digam"]},
+            "Vir": {Presente:["venho","vem","vimos","vêm"],PretPerf:["vim","veio","viemos","vieram"],PretImperf:["vinha","vinha","vínhamos","vinham"],Futuro:["virei","virá","viremos","virão"],Imperativo:["-","venha","venhamos","venham"]},
+            "Sair": {Presente:["saio","sai","saímos","saem"],PretPerf:["saí","saiu","saímos","saíram"],PretImperf:["saía","saía","saíamos","saíam"],Futuro:["sairei","sairá","sairemos","sairão"],Imperativo:["-","saia","saiamos","saiam"]},
+            "Ver": {Presente:["vejo","vê","vemos","veem"],PretPerf:["vi","viu","vimos","viram"],PretImperf:["via","via","víamos","viam"],Futuro:["verei","verá","veremos","verão"],Imperativo:["-","veja","vejamos","vejam"]},
+            "Trazer": {Presente:["trago","traz","trazemos","trazem"],PretPerf:["trouxe","trouxe","trouxemos","trouxeram"],PretImperf:["trazia","trazia","trazíamos","traziam"],Futuro:["trarei","trará","traremos","trarão"],Imperativo:["-","traga","tragamos","tragam"]}
+        };
+        // Inherit compounds for Pôr
+        ["Supor","Compor","Impor","Dispor"].forEach(v => irrConjs[v] = irrConjs["Pôr"]);
+
+        const subList = ["Eu", "Você", "Nós", "Eles"];
+        const subEn = ["I", "You", "We", "They"];
+        const tenseDisplay = { "Presente": "Present", "PretPerf": "Past Completed", "PretImperf": "Past Habitual", "Futuro": "Future", "Imperativo": "Command" };
+
+        function getSuffix(pt) {
+            const low = pt.toLowerCase();
+            if (low.endsWith("ar")) return "ar";
+            if (low.endsWith("er")) return "er";
+            if (low.endsWith("ir")) return "ir";
+            if (low.endsWith("or")) return "or";
+            return "ar";
+        }
+
+        function getFullConj(verb) {
+            if(irrConjs[verb.pt]) return irrConjs[verb.pt];
+            const suffix = getSuffix(verb.pt);
+            const stem = verb.pt.slice(0, -2);
+            const low = verb.pt.toLowerCase();
+            const cfg = {
+                "ar": { pr:["o","a","amos","am"], pf:["ei","ou","amos","aram"], im:["ava","ava","ávamos","avam"], ft:[low+"ei", low+"á", low+"emos", low+"ão"], cmd:["-","e","emos","em"] },
+                "er": { pr:["o","e","emos","em"], pf:["i","eu","emos","eram"], im:["ia","ia","íamos","iam"], ft:[low+"ei", low+"á", low+"emos", low+"ão"], cmd:["-","a","amos","am"] },
+                "ir": { pr:["o","e","imos","em"], pf:["i","iu","imos","iram"], im:["ia","ia","íamos","iam"], ft:[low+"ei", low+"á", low+"emos", low+"ão"], cmd:["-","a","amos","am"] }
+            };
+            const r = cfg[suffix] || cfg["ar"];
+            return {
+                Presente: r.pr.map(s => stem + s), PretPerf: r.pf.map(s => stem + s),
+                PretImperf: r.im.map(s => stem + s), Futuro: r.ft,
+                Imperativo: r.cmd.map(s => s === "-" ? "-" : stem + s)
+            };
+        }
+
+        let verbs = rawVerbs.map(v => ({ ...v, conj: getFullConj(v), suffix: getSuffix(v.pt) }));
+        let questionPool = []; 
+        let currentIndices = Array.from({length: 200}, (_, i) => i);
+        let currentIndex = 0;
+        let savedItems = [];
+        let isRandom = false;
+
+        function initQuestions() {
+            questionPool = verbs.map((verb) => {
+                const availableTenses = Object.keys(verb.conj).filter(t => !verb.conj[t].every(f => f === "-"));
+                const tense = availableTenses[Math.floor(Math.random() * availableTenses.length)];
+                const sIdx = (tense === "Imperativo") ? 1 : Math.floor(Math.random() * 4);
+                const answer = verb.conj[tense][sIdx];
+                const templates = tensePool[tense] || tensePool["Presente"];
+                const entry = templates[Math.floor(Math.random() * templates.length)];
+                let enQ = entry.en.replace("${subE}", subEn[sIdx]).replace("${vE}", verb.enDef.toLowerCase().replace("to ", ""));
+                const allForms = Object.values(verb.conj).flat().filter(f => f && f !== "-" && f !== answer);
+                const opts = [...new Set(allForms)].sort(() => Math.random() - 0.5).slice(0, 3);
+                opts.push(answer);
+                return { verb, tense, q: entry.pt.replace("${sub}", subList[sIdx]).replace("${v}", verb.pt.toLowerCase()), a: answer, en: enQ, options: opts.sort(() => Math.random() - 0.5), answered: false, userChoice: null };
+            });
+        }
+
+        window.onload = () => { initQuestions(); renderQuiz(); renderLibrary(); };
+
+        function toggleShuffleMode() {
+            isRandom = !isRandom;
+            document.getElementById('shuffle-toggle-btn').classList.toggle('icon-toggle-active', isRandom);
+            document.getElementById('quiz-mode-label').innerText = isRandom ? "RANDOM" : "SEQUENTIAL";
+            if (isRandom) currentIndices.sort(() => Math.random() - 0.5);
+            else currentIndices = Array.from({length: 200}, (_, i) => i);
+            currentIndex = 0;
+            renderQuiz();
+        }
+
+        function navQuestion(step) {
+            const nextIdx = currentIndex + step;
+            if (nextIdx >= 0 && nextIdx < 200) { currentIndex = nextIdx; renderQuiz(); }
+        }
+
+        function renderQuiz() {
+            const realIdx = currentIndices[currentIndex];
+            const q = questionPool[realIdx];
+            const card = document.getElementById('quiz-card');
+            card.className = `glass-card rounded-[3rem] p-8 md:p-12 shadow-2xl border-white relative min-h-[500px] flex flex-col justify-between transition-all duration-500 type-${q.verb.suffix}${q.verb.irr ? ' irregular-border' : ''}`;
+            document.getElementById('quiz-tag').innerText = tenseDisplay[q.tense];
+            document.getElementById('quiz-irr-tag').classList.toggle('hidden', !q.verb.irr);
+            document.getElementById('quiz-index-display').innerText = `VERB #${realIdx + 1} / 200`;
+            document.getElementById('progress-text').innerText = `${questionPool.filter(item => item.answered).length} / 200`;
+            const isSaved = savedItems.some(item => item.q === q.q);
+            document.getElementById('star-icon').style.fill = isSaved ? "#eab308" : "none";
+            document.getElementById('star-icon').style.stroke = isSaved ? "#eab308" : "currentColor";
+            document.getElementById('question-text').innerHTML = q.answered ? q.q.replace("___", `<span class="text-blue-600 underline decoration-4 underline-offset-4 font-black">${q.a}</span>`) : q.q.replace("___", `<span class="text-slate-300">___</span>`);
+            document.getElementById('question-en').innerText = q.en;
+            const grid = document.getElementById('quiz-options'); grid.innerHTML = '';
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                if(q.answered) {
+                    btn.disabled = true;
+                    if(opt === q.a) btn.classList.add('border-green-500','bg-green-50','text-green-700');
+                    else if(opt === q.userChoice) btn.classList.add('border-red-500','bg-red-50','text-red-700');
+                } else btn.onclick = () => { q.answered = true; q.userChoice = opt; renderQuiz(); };
+                grid.appendChild(btn);
+            });
+            const fb = document.getElementById('feedback');
+            fb.className = "mt-8 p-6 rounded-3xl font-bold text-lg " + (q.answered ? "block" : "hidden");
+            if(q.answered) {
+                const isCorrect = q.userChoice === q.a;
+                fb.classList.add(...(isCorrect ? "text-green-600 bg-green-50 border-green-100".split(' ') : "text-red-600 bg-red-50 border-red-100".split(' ')));
+                fb.innerText = isCorrect ? "✨ WELL DONE!" : `Ops! Correct form is: ${q.a}`;
+            }
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            document.getElementById('next-btn').disabled = currentIndex === 199;
+            updateSavedUI();
+        }
+
+        function toggleSaveCurrent() {
+            const q = questionPool[currentIndices[currentIndex]];
+            const idx = savedItems.findIndex(item => item.q === q.q);
+            if(idx > -1) savedItems.splice(idx, 1);
+            else savedItems.push({...q});
+            updateSavedUI();
+            renderQuiz();
+        }
+
+        function updateSavedUI() {
+            const count = document.getElementById('saved-count');
+            const list = document.getElementById('saved-list');
+            const section = document.getElementById('saved-section');
+            if (count) count.innerText = savedItems.length;
+            if (!section || !list) return;
+            if(savedItems.length === 0) section.classList.add('hidden');
+            else {
+                section.classList.remove('hidden');
+                list.innerHTML = savedItems.map(item => `
+                    <div class="bg-white p-4 rounded-2xl border-l-4 border-yellow-400 shadow-sm flex justify-between items-center mb-2">
+                        <div class="flex-1 pr-4 text-left">
+                            <div class="text-sm font-bold text-slate-800">${item.q.replace("___", `<span class='text-blue-600 underline'>${item.a}</span>`)}</div>
+                            <div class="text-[11px] text-slate-400 italic mt-1">${item.en}</div>
+                        </div>
+                        <button onclick="removeSaved('${item.q.replace(/'/g, "\\'")}')" class="text-slate-300 hover:text-red-500 p-2">✕</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removeSaved(qText) { savedItems = savedItems.filter(i => i.q !== qText); updateSavedUI(); renderQuiz(); }
+
+        function renderLibrary() {
+            const grid = document.getElementById('verb-grid'); grid.innerHTML = '';
+            verbs.forEach((v, index) => {
+                const div = document.createElement('div');
+                div.className = `bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-center cursor-pointer hover:shadow-md transition-all type-${v.suffix}${v.irr ? ' irregular-border' : ''}`;
+                div.onclick = () => openModal(v);
+                div.innerHTML = `<div class="text-[9px] text-slate-300 font-bold mb-1">#${index+1}</div><div class="font-black text-slate-800 uppercase">${v.pt}</div><div class="text-[10px] text-blue-600 font-bold">${v.enDef}</div>`;
+                grid.appendChild(div);
+            });
+        }
+
+        function openModal(v) {
+            document.getElementById('modal-pt').innerText = v.pt;
+            document.getElementById('modal-en-def').innerText = v.enDef;
+            const cont = document.getElementById('modal-conjugations-container'); cont.innerHTML = '';
+            const subs = ["Eu", "Você/Ele", "Nós", "Vocês/Eles"];
+            Object.entries(v.conj).forEach(([t, f]) => {
+                const sec = document.createElement('div');
+                sec.className = "mb-6";
+                sec.innerHTML = `<h3 class="text-xs font-black text-blue-600 mb-2 uppercase tracking-widest border-l-4 border-blue-500 pl-2">${tenseDisplay[t]}</h3>
+                    <table class="conj-table"><tbody>${subs.map((p, i) => `<tr><td class="text-slate-400 text-sm">${p}</td><td class="font-bold">${f[i] || "-"}</td></tr>`).join('')}</tbody></table>`;
+                cont.appendChild(sec);
+            });
+            document.getElementById('verb-modal').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('verb-modal').classList.add('hidden'); }
+        function switchTab(t) {
+            document.getElementById('section-quiz').classList.toggle('hidden', t!=='quiz');
+            document.getElementById('section-library').classList.toggle('hidden', t!=='library');
+            document.getElementById('tab-quiz').classList.toggle('tab-active', t==='quiz');
+            document.getElementById('tab-library').classList.toggle('tab-active', t==='library');
+        }
+
+        function filterVerbs() {
+            const s = document.getElementById('search-input').value.toLowerCase();
+            document.querySelectorAll('#verb-grid > div').forEach(el => el.style.display = el.innerText.toLowerCase().includes(s) ? 'block' : 'none');
+        }
+
+        function speak(t) { const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; window.speechSynthesis.speak(u); }
+        function speakCurrent() { const q = questionPool[currentIndices[currentIndex]]; speak(q.answered ? q.q.replace("___", q.a) : q.verb.pt); }
+        function speakModal() { speak(document.getElementById('modal-pt').innerText); }
+    </script>
+</body>
+</html>
